@@ -1,21 +1,15 @@
 package com.example.CapiBoots.modelos;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.apache.commons.lang3.builder.Builder;
-import org.springframework.format.annotation.DateTimeFormat;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 @Entity
-@Table(name="usuarios")
+@Table(name = "usuarios")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,17 +18,17 @@ public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "nombre_usuario", unique = true, nullable = false)
+    @Column(name = "nombre_usuario", unique = true, nullable = false, length = 255)
     private String nombreUsuario;
 
-    @Column(name = "clave", columnDefinition = "VARCHAR(100)")
+    @Column(name = "clave", length = 100)
     private String clave;
 
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @Column(name = "fechaAlta")
+    // ✅ Fecha de alta: se asigna automáticamente
+    @CreationTimestamp
+    @Column(name = "fecha_alta")
     private LocalDate fechaAlta;
 
     @Column(name = "edad")
@@ -43,64 +37,59 @@ public class Usuario {
     @Column(name = "genero")
     private Byte genero;
 
-    @Column(name = "correo", columnDefinition = "VARCHAR(60)")
+    @Column(name = "correo", length = 60)
     private String correo;
 
     @Column(name = "pais")
     private String pais;
 
-    @Column(name = "avatar", columnDefinition = "VARCHAR(225)")
+    @Column(name = "avatar", length = 225)
     private String avatar;
 
     @Column(name = "amigo")
     private Long amigo;
 
     @Column(name = "borrar_amigo")
-    private Boolean borrar_amigo;
+    private Boolean borrar_amigo = false;
 
     @Column(name = "suscripcion")
-    private Boolean suscripcion;
+    private Boolean suscripcion = false;
 
     @Column(name = "cancelar_suscripcion")
-    private Boolean cancelar_suscripcion;
+    private Boolean cancelar_suscripcion = false;
 
     @Column(name = "control_parental")
-    private Boolean control_parental;
+    private Boolean control_parental = false;
 
     @Column(name = "editar_perfil")
-    private Boolean editar_perfil;
+    private Boolean editar_perfil = false;
 
-    @Column(name = "soporte", columnDefinition = "VARCHAR(225)")
+    @Column(name = "soporte", length = 225)
     private String soporte;
-
-
-    @ManyToMany // Many to Many entre Usuarios y Logros
-    @JoinTable(
-            name = "seguimientos",
-            joinColumns = @JoinColumn(name = "id_seguidor"),
-            inverseJoinColumns = @JoinColumn(name = "id_seguido"))
-
-
-    private List<Usuario> seguidos;
-
-    //Crear Many to Many de seguidos y seguidores
-    @ManyToMany(mappedBy = "seguidos")
-    private List<Usuario> seguidores;
-
-    @ManyToMany(fetch = FetchType.EAGER, cascade=CascadeType.ALL)
-    @JoinTable(
-            name="usuarios_roles",
-            joinColumns={@JoinColumn(name="USUARIO_ID", referencedColumnName="ID")},
-            inverseJoinColumns={@JoinColumn(name="ROL_ID", referencedColumnName="ID")})
-    private List<Rol> roles = new ArrayList<>();
 
     @Column(name = "token_restaurar_contra")
     private String tokenRestaurarContra;
 
+    // Relaciones
+    @ManyToMany
+    @JoinTable(
+            name = "seguimientos",
+            joinColumns = @JoinColumn(name = "id_seguidor"),
+            inverseJoinColumns = @JoinColumn(name = "id_seguido")
+    )
+    private List<Usuario> seguidos = new ArrayList<>();
+
+    @ManyToMany(mappedBy = "seguidos")
+    private List<Usuario> seguidores = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(
+            name = "usuarios_roles",
+            joinColumns = @JoinColumn(name = "USUARIO_ID"),
+            inverseJoinColumns = @JoinColumn(name = "ROL_ID")
+    )
+    private List<Rol> roles = new ArrayList<>();
+
     @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Accesos> accesos;
-
-
-
 }
-

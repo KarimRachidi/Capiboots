@@ -1,47 +1,43 @@
 package com.example.CapiBoots.modelos;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
 @Entity
-@Table(name="Series")
+@Table(name = "series")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-    public class Series {
+public class Series {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Long id;
 
-    @Column(name ="nombre",columnDefinition = "VARCHAR(45)")
+    @Column(name = "nombre", length = 45)
     private String nombre;
 
-    @Column(name= "descripcion",columnDefinition = "VARCHAR(225)")
+    @Column(name = "descripcion", length = 225)
     private String descripcion;
+
+    @Column(name = "imagen_logo", length = 225)
+    private String imagenLogo;
+
+    @Column(name = "imagen_fondo", length = 225)
+    private String imagenFondo;
+
+    @Column(name = "ruta_video", length = 225)
+    private String rutaVideo;
+
+    @Column(columnDefinition = "BOOLEAN DEFAULT 1")
+    private Boolean novedad = true;
 
     @OneToMany(mappedBy = "idserie", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Contenidos> contenidos;
 
     @OneToMany(mappedBy = "serie", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Temporada> temporadas;
-
-
-    private Boolean novedad = true;
-
-    @Column(name="imagen_logo", columnDefinition = "VARCHAR(225)")
-    private String imagenLogo;
-
-    @Column(name="imagen_fondo", columnDefinition = "VARCHAR(225)")
-    private String imagenFondo;
-
-    @Column(name="ruta_video", columnDefinition = "VARCHAR(225)")
-    private String rutaVideo;
 }

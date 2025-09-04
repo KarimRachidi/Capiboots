@@ -1,61 +1,64 @@
 package com.example.CapiBoots.modelos;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
-@Table(name="Contenidos")
+@Table(name = "contenidos")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Contenidos {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
     private Long id;
-    @Column(name="nombre", columnDefinition = "VARCHAR(225)")
+
+    @Column(name = "nombre", length = 225)
     private String nombre;
-    @Column(name="descripcion", columnDefinition = "VARCHAR(225)")
+
+    @Column(name = "descripcion", length = 225)
     private String descripcion;
+
     @ManyToOne
-    @JoinColumn(name="idserie", nullable = true)
+    @JoinColumn(name = "idserie")
     private Series idserie;
+
     @ManyToOne
-    @JoinColumn(name="idtemporada", nullable = true)
+    @JoinColumn(name = "idtemporada")
     private Temporada idtemporada;
-    @Column(name="FechaAlta", columnDefinition = "DEFAULT CURRENT_DATE()")
-    private Date fechaAlta;
-    @Column(columnDefinition = "default 1")
+
+    // ✅ Fecha de alta: se asigna automáticamente al crear
+    @CreationTimestamp
+    @Column(name = "fecha_alta")
+    private LocalDate fechaAlta;
+
+    // ✅ Valor por defecto correcto en MySQL
+    @Column(columnDefinition = "BOOLEAN DEFAULT 1")
     private Boolean novedad = true;
 
-    @Column(name="imagen_logo", columnDefinition = "VARCHAR(225)")
+    @Column(name = "imagen_logo", length = 225)
     private String imagenLogo;
 
-    @Column(name="imagen_fondo", columnDefinition = "VARCHAR(225)")
+    @Column(name = "imagen_fondo", length = 225)
     private String imagenFondo;
 
-    @Column(name="ruta_video", columnDefinition = "VARCHAR(225)")
+    @Column(name = "ruta_video", length = 225)
     private String rutaVideo;
 
-    @ManyToMany // Many to Many entre Contenidos y Categorias
+    @ManyToMany
     @JoinTable(
             name = "contenidos_categorias",
             joinColumns = @JoinColumn(name = "id_contenido"),
-            inverseJoinColumns = @JoinColumn(name = "id_categoria"))
+            inverseJoinColumns = @JoinColumn(name = "id_categoria")
+    )
     private List<Categorias> categorias;
-
 
     @OneToMany(mappedBy = "contenido", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Accesos> accesos;
-
-
-
-
 }
